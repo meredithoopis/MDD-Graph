@@ -194,37 +194,4 @@ for l1 in L1_LIST:
 
 
 
-# res = {}
 
-# for phoneme in tqdm(vocab.keys()):
-#     for i in range(len(data)):
-#         res = merge_2dict(res, confusion_matrix(data['Canonical'][i], data['Transcript'][i],token=phoneme))
-
-# data = {(vocab[t1], vocab[t2]): count for (t1, t2), count in res.items()}
-# json_compatible_data = {f"{key[0]}_{key[1]}": value for key, value in data.items()}
-
-# with open('data.json', 'w') as json_file:
-#     json.dump(json_compatible_data, json_file, indent=4)
-
-# # create weight 
-# import json
-
-# data = json.load(open("./data.json", "r", encoding="utf8"))
-# grouped_sum = {}
-
-# for key, value in data.items():
-#     first_element = key.split('_')[0]
-#     grouped_sum[first_element] = grouped_sum.get(first_element, 0) + value
-
-# res = {}
-# for key, value in data.items():
-#     first_element = key.split('_')[0]
-#     res[key] = value/grouped_sum[first_element]
-
-# # create graph
-# edges = []
-# weights = []
-# for key, weight in res.items():
-#     node1, node2 = map(int, key.split('_'))  # Convert to integer
-#     edges.append((node1, node2))
-#     weights.append(weight)
