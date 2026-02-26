@@ -9,9 +9,9 @@ from pyctcdecode import build_ctcdecoder
 from dataloader import (
     text_to_tensor, dict_vocab,
     PAD_ID, BLANK_ID, VOCAB_SIZE, feature_extractor,
-    NUM_L1
+    NUM_L1, L1_TO_ID
 )
-from model import L1_WAVLM_AUX_MDD
+from model import L1_COND_MDD
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 gc.collect()
@@ -43,7 +43,7 @@ if not os.path.exists(CKPT_PATH):
     raise FileNotFoundError(f"Checkpoint not found: {CKPT_PATH}")
 
 config = Wav2Vec2Config.from_pretrained("facebook/wav2vec2-large-xlsr-53")
-model = L1_WAVLM_AUX_MDD(
+model = L1_COND_MDD(
     config,
     vocab_size=VOCAB_SIZE,
     pad_id=PAD_ID,
@@ -66,7 +66,10 @@ with torch.no_grad():
         canonical_ids = text_to_tensor(canonical_str)
         canonical = torch.tensor(canonical_ids, device=device).long().unsqueeze(0)
 
-        logits_ctc = model(audio, canonical)  # (1,T',V)
+        l1 = str(df_test.loc[i, "L1"]).lower()
+        l1_id = torch.tensor([L1_TO_ID.get(l1, 0)], device=device).long()
+
+        logits_ctc = model(audio, canonical, l1_ids=l1_id)  # (1,T',V)
         log_probs = logits_ctc.log_softmax(dim=-1).squeeze(0).detach().cpu().numpy()
 
         hyp = clean_hyp(decoder_ctc.decode(log_probs))
