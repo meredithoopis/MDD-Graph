@@ -103,6 +103,7 @@ Download the data and train the model:
 
 ```bash
 bash download_data.sh
+python stat.py
 python create_graph.py
 python train.py
 ```
